@@ -1,0 +1,35 @@
+<launch>
+  <!-- ==================== all_launch 综合演示（总入口） ====================
+       一条命令启动全部演示： roslaunch all_launch full_demo.launch
+       覆盖 roslaunch 的四项核心用法：
+         1. 话题（Topic）：键盘方向键控制 turtle1（keyboard:=false 时改为自动画圆），
+            同时把海龟数据发布到 /turtle1/pose_data
+         2. 服务（Service）：service_demo 调用 /clear、/turtle1/set_pen、/turtle1/teleport_absolute
+         3. TF 树：复用 test_tf 的两个广播器 + 监听器，turtle2 自动生成并跟随 turtle1
+         4. 嵌套包含：本文件用 <include> 引入 02/03/04 三个子 launch 文件
+       环境变量：启动前 export SIM_BG_R=255 SIM_BG_G=255 SIM_BG_B=255，
+                 窗口背景变为白色（原理见 01_sim.launch 中的 $(optenv ...)）
+       用键盘控制时，先用鼠标点一下运行 roslaunch 的这个终端，方向键才有效。
+
+       注意：摄像头手机识别是独立的演示，放在单独的功能包 camera_launch 中，
+             运行方式： roslaunch camera_launch camera_yolo.launch
+  -->
+
+  <!-- 键盘控制开关：true（默认）用方向键控制 turtle1；false 让 turtle1 自动画圆 -->
+  <arg name="keyboard" default="true"/>
+
+  <!-- 话题演示（其内部会 <include> 01_sim.launch 启动 turtlesim 仿真器） -->
+  <include file="$(find all_launch)/launch/02_topics.launch">
+    <arg name="keyboard" value="$(arg keyboard)"/>
+  </include>
+
+  <!-- 服务演示：仿真器已由上面启动，通过参数 start_sim:=false 避免重复启动 -->
+  <include file="$(find all_launch)/launch/03_services.launch">
+    <arg name="start_sim" value="false"/>
+  </include>
+
+  <!-- TF 树演示：同样不再重复启动仿真器 -->
+  <include file="$(find all_launch)/launch/04_tf.launch">
+    <arg name="start_sim" value="false"/>
+  </include>
+</launch>

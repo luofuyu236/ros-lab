@@ -1,0 +1,34 @@
+<launch>
+  <!-- 话题（Topic）演示：turtle1 的控制方式可选
+         keyboard:=true （默认）—— 键盘方向键控制 turtle1（turtlesim 自带的 turtle_teleop_key 节点）
+         keyboard:=false        —— 不用键盘，由 turtle_circle_driver.py 自动发布速度让 turtle1 画圆
+       另外 turtle_pose_publisher.py 订阅 /turtle1/pose，把小海龟的位姿数据发布到 /turtle1/pose_data。
+       提示：键盘控制时先用鼠标点一下运行 roslaunch 的这个终端，方向键才生效。
+       可单独运行：roslaunch all_launch 02_topics.launch -->
+
+  <!-- 是否同时启动仿真器：单独运行时为 true；被其它 launch 包含时可通过参数关闭 -->
+  <arg name="start_sim" default="true"/>
+  <!-- 键盘控制开关：true 用方向键控制 turtle1；false 让 turtle1 自动画圆 -->
+  <arg name="keyboard" default="true"/>
+
+  <!-- 嵌套包含：引入 01_sim.launch 启动 turtlesim 仿真器 -->
+  <include if="$(arg start_sim)" file="$(find all_launch)/launch/01_sim.launch"/>
+
+  <!-- ① 控制 turtle1：键盘方式（turtlesim 键盘节点，向 /turtle1/cmd_vel 发布速度） -->
+  <node if="$(arg keyboard)" pkg="turtlesim" type="turtle_teleop_key"
+        name="teleop" output="screen"/>
+
+  <!-- ① 控制 turtle1：自动画圆方式（不用键盘时启用，同样向 /turtle1/cmd_vel 发布速度） -->
+  <node unless="$(arg keyboard)" pkg="all_launch" type="turtle_circle_driver.py"
+        name="circle_driver" output="screen">
+    <!-- 环境变量演示：<env> 元素为该节点进程设置环境变量 DRIVE_MODE，
+         脚本通过 os.environ['DRIVE_MODE'] 读取，控制运动轨迹：
+           circle —— 画圆（默认）
+           square —— 画正方形（把下面的 value 改成 square 重新 roslaunch 即可） -->
+    <env name="DRIVE_MODE" value="circle"/>
+  </node>
+
+  <!-- ② 话题发布节点：把小海龟的数据发布出来（订阅 /turtle1/pose -> 发布 /turtle1/pose_data） -->
+  <node pkg="all_launch" type="turtle_pose_publisher.py"
+        name="turtle_pose_publisher" output="screen"/>
+</launch>

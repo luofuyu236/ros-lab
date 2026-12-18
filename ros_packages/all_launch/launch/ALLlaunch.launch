@@ -1,0 +1,34 @@
+<launch>
+  <!-- ================ ALLlaunch —— 小海龟 + 摄像头 YOLO 识别（全部演示） ================
+       一条命令同时启动两套演示：
+         ① 小海龟那套（话题 / 服务 / TF 树）：嵌套包含本包的 full_demo.launch
+         ② 摄像头 YOLO 识别：跨功能包嵌套包含 camera_launch 里的 camera_yolo.launch
+            （识别在主机侧由 YOLO 完成，主机脚本是桌面上的 cam_server_yolo.py，端口 8081）
+
+       前提：Windows 主机上先双击桌面「启动摄像头流-YOLO.bat」
+       用法：
+         roslaunch all_launch ALLlaunch.launch
+         roslaunch all_launch ALLlaunch.launch cam_host:=10.20.52.114
+         roslaunch all_launch ALLlaunch.launch keyboard:=false view:=false
+
+       参数说明：
+         keyboard  是否用键盘方向键控制 turtle1（false 则 turtle1 自动画圆）
+         cam_host  摄像头流所在主机的地址（默认 192.168.182.1 = 主机 VMnet8 网卡）
+         view      是否自动打开看图窗口
+  -->
+
+  <arg name="keyboard" default="true"/>
+  <arg name="cam_host" default="$(optenv CAM_HOST 192.168.182.1)"/>
+  <arg name="view" default="true"/>
+
+  <!-- ① 小海龟那套：01_sim（仿真器）+ 02_topics（话题）+ 03_services（服务）+ 04_tf（TF 树） -->
+  <include file="$(find all_launch)/launch/full_demo.launch">
+    <arg name="keyboard" value="$(arg keyboard)"/>
+  </include>
+
+  <!-- ② 摄像头 YOLO 识别：跨包包含（webcam_bridge 取 8081 端口的 MJPEG 流 -> ROS 图像话题） -->
+  <include file="$(find camera_launch)/launch/camera_yolo.launch">
+    <arg name="cam_host" value="$(arg cam_host)"/>
+    <arg name="view" value="$(arg view)"/>
+  </include>
+</launch>

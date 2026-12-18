@@ -1,0 +1,16 @@
+<launch>
+  <!-- 仿真基础：只负责启动 turtlesim 海龟仿真器，供其它 launch 文件复用。
+
+       环境变量演示：$(optenv 变量名 默认值) 在启动时读取"环境变量"，
+       若变量未设置则取默认值。默认 69/86/255 是 turtlesim 原始的蓝色背景。
+       用法示例（启动前在终端执行，255 表示白色）：
+           export SIM_BG_R=255 SIM_BG_G=255 SIM_BG_B=255
+           roslaunch all_launch 01_sim.launch
+  -->
+
+  <node pkg="turtlesim" type="turtlesim_node" name="sim">
+    <param name="background_r" value="$(optenv SIM_BG_R 69)"/>
+    <param name="background_g" value="$(optenv SIM_BG_G 86)"/>
+    <param name="background_b" value="$(optenv SIM_BG_B 255)"/>
+  </node>
+</launch>

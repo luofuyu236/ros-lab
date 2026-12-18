@@ -1,0 +1,14 @@
+<launch>
+  <!-- 服务（Service）演示：service_demo.py 依次调用 turtlesim 提供的服务
+         /clear                       清空画布
+         /turtle1/set_pen             把 turtle1 画笔设为红色
+         /turtle1/teleport_absolute   把 turtle1 瞬移到指定位置
+       并在终端打印每次调用的结果（相当于把 rosservice call 写成代码）。
+       注意：另一只海龟 turtle2 由 04_tf.launch 里的监听器通过 /spawn 服务生成。
+       可单独运行：roslaunch all_launch 03_services.launch -->
+
+  <arg name="start_sim" default="true"/>
+  <include if="$(arg start_sim)" file="$(find all_launch)/launch/01_sim.launch"/>
+
+  <node pkg="all_launch" type="service_demo.py" name="service_demo" output="screen"/>
+</launch>
